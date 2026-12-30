@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>下載｜網頁版線性規劃計算器</title>
+  <style>
+    body { margin: 0; font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; background: #f3f5f8; color: #1d1d1f; }
+    header { background: #2b5d9b; color: white; padding: 28px 24px 24px; }
+    header h1 { margin: 0; font-size: 24px; }
+    header p { margin: 6px 0 0; opacity: 0.85; }
+    main { max-width: 720px; margin: 0 auto; padding: 24px 16px 40px; }
+    .card { background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(20, 40, 70, 0.08); padding: 22px 26px; margin-bottom: 18px; }
+    .status { display: flex; align-items: center; gap: 14px; font-size: 17px; }
+    .spinner { width: 22px; height: 22px; border: 3px solid #dbe4f0; border-top-color: #2b5d9b; border-radius: 50%; animation: spin 0.9s linear infinite; flex: none; }
+    .done .spinner { animation: none; border-color: #2b8a3e; background: #2b8a3e; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .file { margin: 18px 0 6px; padding: 14px 16px; background: #f6f8fb; border-radius: 8px; display: flex; align-items: center; gap: 14px; }
+    .file .icon { font-size: 30px; }
+    .file b { display: block; word-break: break-all; }
+    .file span { color: #666; font-size: 13px; }
+    a.btn { display: inline-block; margin-top: 14px; background: #2b8a3e; color: white; text-decoration: none; font-size: 17px; font-weight: bold; padding: 12px 28px; border-radius: 6px; }
+    a.btn:hover { background: #237032; }
+    .note { color: #666; font-size: 14px; line-height: 1.7; }
+    h2 { font-size: 18px; color: #2b5d9b; margin: 0 0 10px; }
+    ol, ul { margin: 6px 0; padding-left: 22px; line-height: 1.8; }
+    code { background: #eef2f7; padding: 1px 6px; border-radius: 4px; font-size: 14px; }
+    footer { text-align: center; color: #888; font-size: 13px; padding: 10px 16px 24px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>網頁版線性規劃計算器</h1>
+    <p>管理數學　B11423034 郭冠廷</p>
+  </header>
+
+  <main>
+    <div class="card" id="statusCard">
+      <div class="status"><div class="spinner"></div><span id="statusText">正在準備下載…</span></div>
+      <div class="file">
+        <div class="icon">📦</div>
+        <div>
+          <b id="fileName"></b>
+          <span>ZIP 壓縮檔，約 103 KB（18 個檔案）</span>
+        </div>
+      </div>
+      <p class="note">如果幾秒後下載沒有自動開始，或瀏覽器擋下了下載，請按下面的按鈕手動下載。</p>
+      <a class="btn" id="manualBtn" download>⬇ 手動下載</a>
+    </div>
+
+    <div class="card">
+      <h2>下載後怎麼使用</h2>
+      <ol>
+        <li>在下載的 ZIP 檔上按右鍵 →「全部解壓縮」。</li>
+        <li>打開解壓出來的 <code>LPCalculator</code> 資料夾。</li>
+        <li>用瀏覽器（Chrome、Edge）打開 <code>index.html</code> 就能使用，不需要網路，也不用安裝任何東西。</li>
+        <li>報告時按網頁右上角「▶ 功能導覽」，選「報告版」；講稿在 <code>講稿.md</code>。</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>壓縮檔內容</h2>
+      <ul>
+        <li><code>index.html</code>、<code>style.css</code>、<code>js/</code>：網頁本體（線性規劃、運輸、網路、目標規劃、DEA、線性代數、求解器介紹）</li>
+        <li><code>lib/simplex.js</code>：自製求解器（兩階段單純形法＋分支界限法）</li>
+        <li><code>tests/check.js</code>：用講義答案驗證求解器（<code>node tests/check.js</code>）</li>
+        <li><code>README.md</code>：說明文件；<code>講稿.md</code>：報告講稿</li>
+      </ul>
+    </div>
+  </main>
+
+  <footer>網頁版線性規劃計算器</footer>
+
+  <script>
+    // 壓縮檔和這個網頁放在同一個資料夾
+    var ZIP = 'B11423034_郭冠廷_LPCalculator1231.zip';
+
+    var btn = document.getElementById('manualBtn');
+    btn.href = encodeURI(ZIP);
+    btn.setAttribute('download', ZIP);
+    document.getElementById('fileName').textContent = ZIP;
+
+    // 進到網頁就自動下載（稍等一下讓畫面先出現）
+    setTimeout(function () {
+      var a = document.createElement('a');
+      a.href = encodeURI(ZIP);
+      a.setAttribute('download', ZIP);
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      document.getElementById('statusCard').classList.add('done');
+      document.getElementById('statusText').textContent = '下載已開始，請查看瀏覽器的下載列。';
+    }, 600);
+  </script>
+</body>
+</html>
