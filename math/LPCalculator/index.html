@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>線性規劃計算器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>網頁版線性規劃計算器</h1>
+    <p>管理數學　B11423034 郭冠廷</p>
+    <nav>
+      <button id="btn-lp" class="active" onclick="showPage('lp')">線性規劃計算器</button>
+      <button id="btn-tp" onclick="showPage('tp')">運輸問題範本</button>
+      <button id="btn-net" onclick="showPage('net')">網路模型</button>
+      <button id="btn-gp" onclick="showPage('gp')">目標規劃</button>
+      <button id="btn-dea" onclick="showPage('dea')">DEA 效率評估</button>
+      <button id="btn-la" onclick="showPage('la')">線性代數</button>
+      <button id="btn-solver" onclick="showPage('solver')">求解器介紹</button>
+      <button id="btn-tour" class="tour-start" onclick="startTour()">▶ 功能導覽</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===== 一般線性規劃 ===== -->
+    <div id="page-lp">
+      <section>
+        <h2>1. 問題設定<span class="sec-tools"><button class="clear" onclick="clearAllLP()">✕ 全部清除</button></span></h2>
+        <p>
+          問題類型：
+          <label><input type="radio" name="type" value="max" checked> Maximization（最大化）</label>
+          <label><input type="radio" name="type" value="min"> Minimization（最小化）</label>
+        </p>
+        <p>
+          決策變數個數：<input type="number" id="numVars" value="2" min="1" max="30" class="small">
+          限制式個數：<input type="number" id="numCons" value="2" min="0" max="30" class="small">
+        </p>
+        <p>
+          範例：<select id="exampleSel"></select>
+          <button onclick="loadExample()">載入範例</button>
+        </p>
+        <p id="exampleDesc" class="note"></p>
+        <p class="note">變數型態可選「連續」、「整數」或「0-1」：全部連續為線性規劃，全部整數為純整數規劃，全部 0-1 為 0-1 整數規劃，混在一起為混合整數規劃。</p>
+      </section>
+
+      <section>
+        <h2>2. 目標函數<span class="sec-tools"><button class="clear" onclick="clearObjective()">✕ 清除</button></span></h2>
+        <table id="objTable" class="input"></table>
+      </section>
+
+      <section>
+        <h2>3. 限制式<span class="sec-tools"><button class="clear" onclick="clearConstraints()">✕ 清除</button></span></h2>
+        <table id="conTable" class="input"></table>
+        <button onclick="addCon()">＋ 新增限制式</button>
+      </section>
+
+      <section>
+        <h2>3-1. 0-1 邏輯限制式小幫手<span class="sec-tools"><button class="clear" onclick="clearLogic()">✕ 清除</button></span></h2>
+        <p class="note">把「不能同時選擇」、「先決條件」、「配套措施」等管理情境轉成 0-1 變數的限制式，按下按鈕後自動加到上面的限制式表格。</p>
+        <p>
+          類型：<select id="logicType"></select>
+          <span id="logicKBox">　k = <input type="number" id="logicK" value="1" min="0" class="small"></span>
+        </p>
+        <div id="logicVars"></div>
+        <p id="logicHint" class="note"></p>
+        <button onclick="addLogic()">加入限制式</button>
+        <span id="logicMsg"></span>
+      </section>
+
+      <section>
+        <h2>4. 數學模型<span class="sec-tools"><button class="clear" onclick="clearAllLP()">✕ 清除模型</button></span></h2>
+        <div id="modelBox"></div>
+        <button class="solve" onclick="solve()">求解（Solve）</button>
+      </section>
+
+      <section>
+        <h2>5. 求解結果<span class="sec-tools"><button class="clear" onclick="clearResultLP()">✕ 清除結果</button></span></h2>
+        <div id="result"><p class="note">按下「求解」後顯示結果。</p></div>
+      </section>
+    </div>
+
+    <!-- ===== 運輸問題範本 ===== -->
+    <div id="page-tp" style="display:none">
+      <section>
+        <h2>Step 1. 建立問題規模<span class="sec-tools"><button class="clear" onclick="clearAllTP()">✕ 全部清除</button></span></h2>
+        <p>
+          範例：<select id="tpExample"></select>
+          <button onclick="loadTransportExample()">載入範例</button>
+        </p>
+        <p id="tpDesc" class="note"></p>
+        <p>
+          供給地數量：<input type="number" id="tpM" value="3" min="1" max="9" class="small">
+          需求地數量：<input type="number" id="tpN" value="4" min="1" max="9" class="small">
+        </p>
+        <p id="tpOpts">
+          目標：<select id="tpType"><option value="min">最小化總成本</option><option value="max">最大化總收益</option></select>
+          　供給限制：<select id="tpSupOp"><option value="<=">運出量 ≤ 供應量</option><option value="=">運出量 = 供應量（全部運出）</option></select>
+          　需求限制：<select id="tpDemOp"><option value=">=">收到量 ≥ 需求量</option><option value="=">收到量 = 需求量</option><option value="<=">收到量 ≤ 容量上限</option></select>
+        </p>
+        <p class="note">指派問題：供應量、需求量都填 1，供給與需求限制選「=」（人數比工作多時，供給選「≤」）。</p>
+      </section>
+
+      <section>
+        <h2>Step 2. 輸入資料（單位成本或收益、供應量、需求量）<span class="sec-tools"><button class="clear" onclick="clearTransportData()">✕ 清除</button></span></h2>
+        <table id="tpTable" class="input"></table>
+        <button onclick="showTransportModel()">建立模型</button>
+      </section>
+
+      <section id="tpStep3" style="display:none">
+        <h2>Step 3. 線性規劃模型<span class="sec-tools"><button class="clear" onclick="clearTransportResult()">✕ 清除</button></span></h2>
+        <div id="tpModel"></div>
+        <button class="solve" onclick="solveTransport()">求解（Solve）</button>
+      </section>
+
+      <section id="tpStep4" style="display:none">
+        <h2>Step 4. 求解結果與分析<span class="sec-tools"><button class="clear" onclick="clearTransportResult()">✕ 清除結果</button></span></h2>
+        <div id="tpResult"></div>
+      </section>
+    </div>
+    <!-- ===== 網路模型 ===== -->
+    <div id="page-net" style="display:none">
+      <section>
+        <h2>Step 1. 選擇問題類型<span class="sec-tools"><button class="clear" onclick="clearNetAll()">✕ 全部清除</button></span></h2>
+        <p>
+          <label><input type="radio" name="netKind" value="trans" checked> 轉運問題（Transshipment）</label>
+          <label><input type="radio" name="netKind" value="sp"> 最短路徑（Shortest Path）</label>
+          <label><input type="radio" name="netKind" value="mf"> 最大流量（Maximal Flow）</label>
+          <button onclick="loadNetExample()">重新載入講義範例</button>
+        </p>
+        <div id="netIntro" class="explain"></div>
+      </section>
+
+      <section>
+        <h2>Step 2. 輸入網路資料<span class="sec-tools"><button class="clear" onclick="clearNetNodes()">✕ 清除節點</button><button class="clear" onclick="clearNetArcs()">✕ 清除弧線</button></span></h2>
+        <div class="net-grid">
+          <div>
+            <h3>節點</h3>
+            <table id="netNodes" class="input"></table>
+            <button onclick="addNetNode()">＋ 新增節點</button>
+          </div>
+          <div>
+            <h3>弧線</h3>
+            <table id="netArcs" class="input"></table>
+            <button onclick="addNetArc()">＋ 新增弧線</button>
+          </div>
+        </div>
+        <p id="netST">
+          起點（Source）：<select id="netS"></select>
+          終點（Sink）：<select id="netT"></select>
+          <span id="netUndirBox"><label><input type="checkbox" id="netUndirected"> 弧線可雙向通行</label></span>
+        </p>
+        <button onclick="showNetModel()">建立模型</button>
+        <div id="netMsg"></div>
+      </section>
+
+      <section id="netStep3" style="display:none">
+        <h2>Step 3. 線性規劃模型<span class="sec-tools"><button class="clear" onclick="clearNetResult()">✕ 清除</button></span></h2>
+        <div id="netModel"></div>
+        <button class="solve" onclick="solveNet()">求解（Solve）</button>
+      </section>
+
+      <section id="netStep4" style="display:none">
+        <h2>Step 4. 求解結果與分析<span class="sec-tools"><button class="clear" onclick="clearNetResult()">✕ 清除結果</button></span></h2>
+        <div id="netResult"></div>
+      </section>
+    </div>
+    <!-- ===== 目標規劃 ===== -->
+    <div id="page-gp" style="display:none">
+      <section>
+        <h2>Step 1. 選擇範例與問題規模</h2>
+        <p>
+          範例：<select id="gpExample"></select>
+          <button onclick="loadGoalExample()">載入範例</button>
+        </p>
+        <p id="gpDesc" class="note"></p>
+        <p>
+          決策變數個數：<input type="number" id="gpNumVars" value="2" min="1" max="10" class="small">
+          目標個數：<input type="number" id="gpNumGoals" value="3" min="1" max="12" class="small">
+        </p>
+        <p class="note">每個目標寫成「左側 + d⁻ − d⁺ = 目標值」：d⁻ 是不足的量、d⁺ 是超過的量。不希望不足就在 d⁻ 填優先順序 P（1 最優先），不希望超過就在 d⁺ 填；同一層可以用權重 w 加權。左側也可以選另一個目標的離差（例如「加班 d₁⁺ 不超過 10 小時」）。</p>
+      </section>
+      <section>
+        <h2>Step 2. 決策變數與目標</h2>
+        <div class="net-grid gp-grid">
+          <div><h3>決策變數</h3><table id="gpVars" class="input"></table></div>
+          <div><h3>目標（Goal Constraints）</h3><table id="gpGoals" class="input"></table></div>
+        </div>
+      </section>
+      <section>
+        <h2>Step 3. 目標規劃模型</h2>
+        <div id="gpModel"></div>
+        <button class="solve" onclick="solveGoalPage()">求解（Solve）</button>
+      </section>
+      <section>
+        <h2>Step 4. 求解結果與分析</h2>
+        <div id="gpResult"></div>
+      </section>
+    </div>
+
+    <!-- ===== DEA ===== -->
+    <div id="page-dea" style="display:none">
+      <section>
+        <h2>Step 1. 選擇範例與問題規模</h2>
+        <p>
+          範例：<select id="deaExample"></select>
+          <button onclick="loadDEAExample()">載入範例</button>
+        </p>
+        <p id="deaDesc" class="note"></p>
+        <p>
+          受評單位數：<input type="number" id="deaN" value="4" min="2" max="20" class="small">
+          投入項目數：<input type="number" id="deaNI" value="3" min="1" max="8" class="small">
+          產出項目數：<input type="number" id="deaNO" value="3" min="1" max="8" class="small">
+          模型：<select id="deaRts"><option value="crs">CCR（固定規模報酬）</option><option value="vrs">BCC（變動規模報酬，Σλ = 1）</option></select>
+        </p>
+        <p class="note">DEA 對每個受評單位解一次線性規劃：用所有單位的加權組合（合成單位）去比較它。如果合成單位能用更少的投入得到不少於它的產出，它就是相對無效率。</p>
+      </section>
+      <section>
+        <h2>Step 2. 投入與產出資料</h2>
+        <table id="deaTable" class="input"></table>
+        <button class="solve" onclick="solveDEAPage()">求解（Solve）</button>
+      </section>
+      <section>
+        <h2>Step 3. 求解結果與分析</h2>
+        <div id="deaResult"></div>
+      </section>
+    </div>
+
+    <!-- ===== 線性代數 ===== -->
+    <div id="page-la" style="display:none">
+      <section>
+        <h2>Step 1. 選擇運算</h2>
+        <p>
+          講義範例：<select id="laExample"></select>
+          <button onclick="loadLAExample()">載入範例</button>
+        </p>
+        <p id="laDesc" class="note"></p>
+        <p>運算：<select id="laOp"></select></p>
+      </section>
+      <section>
+        <h2>Step 2. 輸入矩陣</h2>
+        <p class="note">每列一行，數字用空白或逗號分開；可以輸入分數（2/3）或小數（0.15），全部以分數精確計算。</p>
+        <div class="la-inputs">
+          <div><p>矩陣 A</p><textarea id="laA" rows="6" spellcheck="false"></textarea></div>
+          <div id="laBBox"><p id="laBLabel">B</p><textarea id="laB" rows="6" spellcheck="false"></textarea></div>
+          <div id="laKBox"><p id="laKLabel">k</p><input type="number" id="laK" value="1" min="1" max="50" class="small"></div>
+        </div>
+        <button class="solve" onclick="runLA()">計算</button>
+      </section>
+      <section>
+        <h2>Step 3. 計算結果</h2>
+        <div id="laResult"></div>
+      </section>
+    </div>
+
+    <!-- ===== 求解器介紹（內容由 js/solverpage.js 產生） ===== -->
+    <div id="page-solver" style="display:none"></div>
+  </main>
+
+  <footer>使用自製求解器（lib/simplex.js：兩階段單純形法 + 分支界限法）</footer>
+
+  <script src="lib/simplex.js"></script>
+  <script src="js/lp.js"></script>
+  <script src="js/examples.js"></script>
+  <script src="js/graph.js"></script>
+  <script src="js/transport.js"></script>
+  <script src="js/network.js"></script>
+  <script src="js/goal.js"></script>
+  <script src="js/dea.js"></script>
+  <script src="js/linalg.js"></script>
+  <script src="js/solverpage.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/tour.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
